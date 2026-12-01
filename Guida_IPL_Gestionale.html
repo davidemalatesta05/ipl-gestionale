@@ -239,6 +239,28 @@
 <p>Vede Home, clienti, articoli e listini, zone, tute, statistiche e fatture, preventivi e direzione. Non vede Profili e Cloud; non ripristina documenti annullati.</p>
 
 <h2>Parte 10 – Aggiornamenti</h2>
+<div class="box warn"><b>Aggiornamento v9.04 (sicurezza, ruoli operativi, backup cifrati, velocità) – circa 20 minuti dal PC:</b>
+<ol>
+<li><b>Prima di tutto</b>: Cloud &amp; Backup → <b>⬇️ Scarica copia completa</b> e tienila sul PC.</li>
+<li>Carica i nuovi file su GitHub come sempre (punto 1 qui sotto): <code>index.html</code>, <code>sw.js</code>, la guida (e, se non c'è già, la cartella <code>vendor</code>).</li>
+<li><b>Esegui il nuovo script del database</b>: Supabase → <b>SQL Editor → New query</b>, incolla tutto <code>2_CONFIGURAZIONE/1_database_setup.sql</code> (oppure Configurazione guidata → passo 2 → 📋 Copia) e premi <b>Run</b>. Non cancella dati e si può rieseguire. Controllo: <code>select public.ipl_schema_version();</code> deve rispondere <b>9.04</b>. Se nei messaggi compare “ATTENZIONE: ci sono numeri di documento doppi”, apri Cloud &amp; Backup: il programma elenca i doppioni; correggili e riesegui lo script (finché ci sono, il controllo dei doppioni resta spento).</li>
+<li>La funzione <b>admin-users non cambia</b>: non serve ridistribuirla.</li>
+<li><b>Chiave dei backup</b> (i backup su GitHub ora sono cifrati): nel programma, da amministratore, Cloud &amp; Backup → <b>🔑 Chiave dei backup</b> → stampa il <b>foglio di emergenza</b> e mettilo in cassaforte; poi su GitHub → repository <b>ipl-backup</b> → Settings → Secrets and variables → Actions → <b>New repository secret</b>: nome <b>BACKUP_PASSPHRASE</b>, valore la frase. Sempre nel repository, sostituisci <code>.github/workflows/backup.yml</code> con il nuovo <code>3_backup_notturno_backup.yml</code>, poi Actions → Backup notturno IPL → <b>Run workflow</b> per provarlo. Senza il segreto il backup si ferma con un errore chiaro (non salva in chiaro). Una volta al mese il programma ti chiede di provare la frase (🔑 → Prova la chiave).</li>
+<li>Se esiste un account che si chiama <b>admin</b> ma ha un altro ruolo, il programma lo segnala: dalla 9.04 il nome “admin” non dà più poteri speciali, contano solo i ruoli.</li>
+<li>Aggiorna <b>tutti</b> i dispositivi (“È disponibile una nuova versione” → Aggiorna ora): un dispositivo rimasto alla 9.03 può vedersi rifiutare dal server alcune modifiche (le segnala, non le perde).</li>
+</ol>
+<b>Cosa cambia per chi usa il programma</b>
+<ul>
+<li><b>Autista, Produzione e Centrale lavaggi sono “display + piccole interazioni”</b>: non vedono prezzi, listini, fatture e canoni; non cambiano anagrafiche, impostazioni o documenti emessi. Possono: l'autista segnare fermate fatte/problemi, sacchi e incassi; la produzione le quantità preparate, le conte del magazzino e le letture tute/RSA; la Centrale i cicli (▶ ✔ ⚠ ✕), la manutenzione delle macchine, i lavaggi extra, le conte e le letture. Vedono gli ultimi <b>14 giorni</b>. I DDT li emettono solo amministratore e ufficio.</li>
+<li>Gli ordini ricorrenti, i piani delle tute e delle RSA si preparano <b>solo dai dispositivi dell'ufficio</b>: se nessun dispositivo dell'ufficio si apre per 5 giorni, compare un avviso.</li>
+<li><b>Il blocco dopo inattività è un blocco vero</b>: l'accesso viene cifrato con la tua password; si sblocca solo con la password (anche senza rete). Dopo una ricarica della pagina, per sbloccare serve la rete.</li>
+<li>La verifica in due passaggi si può attivare anche per l'<b>ufficio</b> (👤 Account).</li>
+<li>Le password provvisorie sono ora <b>due parole + 5 cifre</b> (es. Mare-Sole-48213).</li>
+<li>Tolti “Pulizia dati di prova” ed “Elimina DDT emesso”; i punti di ripristino locali si <b>scaricano</b> (non si ripristinano sopra i dati).</li>
+<li>Il server non accetta più <b>due DDT o RIT con lo stesso numero</b>: se succede (due dispositivi senza rete), il secondo prende da solo il numero giusto e il programma dice di ristamparlo.</li>
+<li>Ogni notte il server <b>archivia</b> registro, letture tute e RSA più vecchi di <b>12 mesi</b> (dopo un backup riuscito) e il magazzino riassume i movimenti oltre <b>90 giorni</b>. I documenti non incassati restano sempre, anche se vecchi. Sopra 300 MB di spazio usato compare un avviso con quanto si può liberare.</li>
+<li>Più veloce sui dispositivi di lettura (tute/RSA), sui giri e nelle statistiche.</li>
+</ul></div>
 <div class="box warn"><b>Aggiornamento v9.03 (sicurezza dei dispositivi e nuovo Centro Documenti):</b>
 <ol>
 <li>Carica i nuovi file su GitHub come sempre (punto 1 qui sotto), <b>compresa la cartella <code>vendor</code></b> (con la sottocartella <code>images</code>) accanto a <code>index.html</code>: da questa versione mappa ed Excel non usano più internet esterno.</li>
@@ -260,6 +282,6 @@ Da questa versione ogni ruolo può cambiare sul server solo i dati delle sezioni
 <li>Quando ricevi una nuova versione: GitHub → repository <code>ipl-gestionale</code> → <b>Add file → Upload files</b>, carica i nuovi file (sostituiscono i vecchi) e premi <b>Commit changes</b>.</li>
 <li>Sui dispositivi compare “È disponibile una nuova versione”: premi <b>Aggiorna ora</b>. I dati non si toccano.</li>
 </ol>
-<p class="sub">IPL Gestionale v9.03</p>
+<p class="sub">IPL Gestionale v9.04</p>
 </body>
 </html>
