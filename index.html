@@ -10314,6 +10314,7 @@ function auditItems() {
   if (ses && me && me.role === 'admin' && st.signupOpen) a.push({ lv: 'err', msg: SIGNUP_MSG + '.' });
   if (ses && me && me.role === 'admin' && Array.isArray(st.dups) && st.dups.length) a.push({ lv: 'err', msg: 'Numeri di documento doppi sul server: ' + st.dups.slice(0, 6).map(d => d.n).join(', ') + (st.dups.length > 6 ? '…' : '') + '. Il controllo dei doppioni si attiva quando li sistemi e riesegui lo script del database.' });
   if (ses && me && me.role === 'admin' && st.dbSize > 300 * 1048576 && st.dbSize <= 400 * 1048576) a.push({ lv: 'warn', msg: 'Il database usa ' + Math.round(st.dbSize / 1048576) + ' MB su 500 (piano gratuito)' + (st.archPrev && st.archPrev.bytes ? ': l\'archiviazione notturna può liberare circa ' + Math.max(1, Math.round(st.archPrev.bytes / 1048576)) + ' MB' : '') + '. Oltre i 500 MB il database diventa in sola lettura.' });
+  if (!window.L || !window.XLSX) a.push({ lv: 'err', msg: 'Mancano le librerie della cartella vendor (' + [!window.L ? 'mappa' : '', !window.XLSX ? 'Excel' : ''].filter(Boolean).join(' ed ') + '): su GitHub, accanto a index.html, deve esserci la cartella vendor con leaflet.js, leaflet.css, xlsx.full.min.js e la sottocartella images. Prova: apri l\'indirizzo del sito seguito da /vendor/leaflet.js, deve comparire del testo.' });   /* v9.04 */
   if (ses && me && me.role === 'admin') { const bk = (AppState.security || {}).bkKey; if (!bk || !bk.h) a.push({ lv: 'warn', msg: 'Imposta la chiave dei backup (Cloud & Backup → 🔑 Chiave dei backup): dalla 9.04 il backup notturno su GitHub è cifrato e senza la chiave si ferma.' }); else if (Date.now() - (bk.ok || bk.at || 0) > 31 * 864e5) a.push({ lv: 'warn', msg: 'Verifica mensile: prova che hai ancora la frase della chiave dei backup (Cloud & Backup → 🔑 Chiave dei backup → Prova).' }); }
   if (ses && me && me.role === 'admin' && st.oldTable) a.push({ lv: 'err', msg: 'La vecchia tabella ipl_erp_state (versione 7, con dati e password in chiaro) esiste ancora' + (st.oldTable === 'public' ? ' ED È LEGGIBILE DA CHIUNQUE' : '') + ': eliminala (Configurazione guidata, passo 6).' });
   if (ses && me && me.role === 'admin' && PROFILES.some(p => String(p.username || '').toLowerCase() === 'admin' && p.role !== 'admin')) a.push({ lv: 'warn', msg: 'C\'è un account di nome "admin" che non ha il ruolo amministratore: dalla 9.04 il nome non dà più poteri. Controlla che il ruolo sia quello giusto (Profili).' });
@@ -11338,12 +11339,12 @@ function showOnMap(seq) {
      sempre “mappa non disponibile”. Ora il percorso lo disegna il modulo mappa, che apre la mappa se è chiusa e ridisegna
      (o toglie) il percorso quando cambiano le fermate */
   if (window.IPLMap && IPLMap.showRoute) {
-    if (!window.L) { alert('La mappa non è disponibile in questo momento (serve internet per caricarla).'); return; }
+    if (!window.L) { alert('La mappa non è disponibile: manca il file vendor/leaflet.js sul sito (vedi ⚙️ Cloud & Backup). Se il sito è a posto, ricarica la pagina.'); return; }
     if (!seq.some(s => okLL(s.c))) { alert('Nessuna fermata di questo giro ha una posizione valida.'); return; }
     const m = $('rt-modal'); if (m) m.classList.remove('active');
     IPLMap.showRoute(RT.date, RT.giro, RT.zone, seq.map(s => s.key)); toast('🗺 Giro disegnato sulla mappa'); return;
   }
-  if (!window.L || !window.MapModule || !MapModule.map) { alert('La mappa non è disponibile in questo momento (serve internet per caricarla).'); return; }
+  if (!window.L || !window.MapModule || !MapModule.map) { alert('La mappa non è disponibile: manca il file vendor/leaflet.js sul sito (vedi ⚙️ Cloud & Backup). Se il sito è a posto, ricarica la pagina.'); return; }
   if (mapLayer) { MapModule.map.removeLayer(mapLayer); mapLayer = null; }
   const pts = seq.filter(s => okLL(s.c)); if (!pts.length) return;
   mapLayer = L.layerGroup();
@@ -13414,7 +13415,7 @@ async function readAny(name, buf) {
   if (!/\.xlsx?$/i.test(name) && (/\.zip$/i.test(name) || (u8h[0] === 0x50 && u8h[1] === 0x4B && u8h[2] === 3 && u8h[3] === 4))) { const out = []; for (const e of await unzip(buf)) if (!/^(0_|leggimi)/i.test(e.name)) out.push(...await readAny(e.name, e.data)); return out; }
   if (/\.json$/i.test(name)) return [{ name, kind: 'json', buf, rows: [], headers: [] }];
   if (/\.xlsx?$/i.test(name)) {
-    if (!window.XLSX) return [{ name, kind: null, err: 'Per leggere i file Excel serve internet (libreria non caricata): salvali come CSV o riprova online.', rows: [], headers: [] }];
+    if (!window.XLSX) return [{ name, kind: null, err: 'Lettore Excel non disponibile: manca il file vendor/xlsx.full.min.js sul sito (vedi ⚙️ Cloud & Backup). Intanto salva il file come CSV.', rows: [], headers: [] }];
     const wb = XLSX.read(new Uint8Array(buf), { type: 'array' }), ws = wb.Sheets[wb.SheetNames[0]], arr = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '', raw: false });
     const hdr = (arr.shift() || []).map(h => String(h).trim()); while (hdr.length && !hdr[hdr.length - 1]) hdr.pop();
     const rows = arr.filter(r => r.some(x => String(x).trim() !== '')).map(r => { const o = {}; hdr.forEach((h, i) => { o[h] = r[i] != null ? String(r[i]) : ''; }); return o; });

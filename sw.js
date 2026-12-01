@@ -1,7 +1,7 @@
 /* IPL Gestionale v8 — service worker: app installabile e funzionamento senza internet */
 const CACHE = 'ipl-v9.04';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'favicon-64.png', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png', 'Guida_IPL_Gestionale.html'];
-/* v9.02: librerie messe nella cartella vendor/ del sito (facoltative: se mancano il programma usa il CDN e qui non succede nulla) */
+/* v9.02: librerie nella cartella vendor/ del sito. Sono NECESSARIE (la protezione CSP non permette CDN esterni): se mancano, il programma lo segnala in Cloud & Backup */
 const VENDOR = ['vendor/leaflet.js', 'vendor/leaflet.css', 'vendor/xlsx.full.min.js', 'vendor/images/layers.png', 'vendor/images/layers-2x.png', 'vendor/images/marker-icon.png', 'vendor/images/marker-icon-2x.png', 'vendor/images/marker-shadow.png'];
 const putIfOk = (c, u) => fetch(u, { cache: 'no-store' }).then(r => { if (r.ok) return c.put(u, r); }).catch(() => {});
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL).then(() => Promise.all(VENDOR.map(u => putIfOk(c, u)))))); });
