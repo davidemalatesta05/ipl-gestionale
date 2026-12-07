@@ -239,6 +239,20 @@
 <p>Vede Home, clienti, articoli e listini, zone, tute, statistiche e fatture, preventivi e direzione. Non vede Profili e Cloud; non ripristina documenti annullati.</p>
 
 <h2>Parte 10 – Aggiornamenti</h2>
+<div class="box warn"><b>Aggiornamento v9.05 (fatturazione dei fissi, Centrale Lavaggi, sezione Lavaggio) – 5 minuti:</b>
+<ol>
+<li>Carica su GitHub, nel repository del sito, <code>index.html</code>, <code>sw.js</code> e <code>Guida_IPL_Gestionale.html</code> (sostituiscono quelli di prima). La cartella <code>vendor</code> non cambia.</li>
+<li><b>Niente da fare in Supabase</b>: database e funzione admin-users restano quelli della 9.04.</li>
+<li>Sui dispositivi: "È disponibile una nuova versione" → <b>Aggiorna ora</b>.</li>
+</ol>
+<b>Cosa cambia</b>
+<ul>
+<li><b>Fatturazione</b>: il canone del mese in corso compare in “Da fatturare” intero, “📌 in maturazione”: si fattura e si incassa dall'ultimo giorno del mese, quando si crea da solo.</li>
+<li><b>Centrale Lavaggi</b>: niente più scritte sovrapposte (“DOMANI” è un separatore); un ordine eliminato sparisce dai cicli non ancora fatti; al posto della lista lunga c'è il riquadro <b>“📋 Cosa fare”</b> con la prossima ora (tocca una riga per i dettagli, “Mostra tutto” per la giornata).</li>
+<li><b>Lavatrici a scompartimenti</b>: Macchine e cicli → nella lavatrice indica i <b>cesti</b> (✏️ per quelle esistenti) e la capacità totale: il programma dice quanti kg per cesto.</li>
+<li><b>Sezione Lavaggio</b> (capi del cliente): attivala nel Centro Documenti → 🧮 Opzioni del documento → <b>⚙️ Attiva/disattiva opzioni</b> → “Sezione Lavaggio”. Poi in Articoli → ✏️ su un articolo → <b>🧺 Prezzo lavaggio</b> (oppure crea un articolo “Solo lavaggio”, es. Lavaggio tovaglioli). Nel documento usa il campo <b>🧺 Lavaggio</b> sotto le righe: quei capi si stampano sotto il titolo LAVAGGIO, non toccano il magazzino e in Centrale si lavano separati.</li>
+<li><b>Blocco dopo inattività spento</b>: il programma non chiede più la password dopo un po' che non lo usi. Se su qualche dispositivo lo vuoi: Profili → 🔒 Blocco dopo inattività.</li>
+</ul></div>
 <div class="box warn"><b>Aggiornamento v9.04 (sicurezza, ruoli operativi, backup cifrati, velocità) – circa 20 minuti dal PC:</b>
 <ol>
 <li><b>Prima di tutto</b>: Cloud &amp; Backup → <b>⬇️ Scarica copia completa</b> e tienila sul PC.</li>
@@ -282,6 +296,6 @@ Da questa versione ogni ruolo può cambiare sul server solo i dati delle sezioni
 <li>Quando ricevi una nuova versione: GitHub → repository <code>ipl-gestionale</code> → <b>Add file → Upload files</b>, carica i nuovi file (sostituiscono i vecchi) e premi <b>Commit changes</b>.</li>
 <li>Sui dispositivi compare “È disponibile una nuova versione”: premi <b>Aggiorna ora</b>. I dati non si toccano.</li>
 </ol>
-<p class="sub">IPL Gestionale v9.04</p>
+<p class="sub">IPL Gestionale v9.05</p>
 </body>
 </html>
