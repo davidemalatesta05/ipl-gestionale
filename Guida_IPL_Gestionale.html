@@ -128,6 +128,7 @@
 <h2>Parte 4 – Account e password</h2>
 <ul>
 <li><b>➕ Nuovo utente</b> (scheda Profili): nome utente, nome e cognome, ruolo, schermate visibili e una password provvisoria proposta dal programma. Comunicali alla persona: al primo accesso sceglierà la sua password.</li>
+<li><b>👁️ Sola visualizzazione</b> (ruolo): per un monitor in produzione o per chi controlla e coordina. Vede solo le schermate spuntate e non può cambiare niente (lo impedisce anche il server). Su un monitor: accedi con questo account, premi <b>📺 Monitor</b> in alto, scegli la sezione con ⚙️ e spunta <b>Apri sempre come monitor</b>: da quel momento il dispositivo, all'accesso, si apre già a tutto schermo.</li>
 <li><b>✏️ Modifica</b>: ruolo e schermate. <b>🔑</b> nuova password provvisoria. <b>⏸ Disattiva</b>: l'accesso si blocca subito su tutti i dispositivi (si può riattivare). <b>🗑️ Elimina</b>: cancella l'account; i documenti che ha creato restano.</li>
 <li>Non serve nessuna email: si accede con il nome utente.</li>
 <li>Tieni <b>almeno due amministratori</b>: se uno dimentica la password, l'altro gliela reimposta.</li>
@@ -148,7 +149,7 @@
 <table>
 <tr><th>Copia</th><th>Dove</th><th>Quanto dura</th></tr>
 <tr><td>Dati vivi</td><td>Server Supabase</td><td>sempre aggiornati</td></tr>
-<tr><td>Backup notturno</td><td>GitHub → repository <code>ipl-backup</code> → <b>Releases</b> (copia del database + dati in CSV leggibili con Excel)</td><td>ultimi 7 giorni + una copia al mese per sempre</td></tr>
+<tr><td>Backup notturno</td><td>GitHub → repository <code>ipl-backup</code> → <b>Releases</b> (copia del database + dati leggibili + conteggi; v9.06: il database si scarica una volta sola)</td><td>ultimi 7 giorni + una copia al mese per sempre</td></tr>
 <tr><td>Backup giornaliero in cartella</td><td>PC dell'ufficio → cartella scelta (dentro Google Drive o OneDrive)</td><td>ultimi 30 giorni + il primo di ogni mese + archivio completo mensile</td></tr>
 <tr><td>Punti di ripristino</td><td>Su ogni dispositivo (Cloud &amp; Backup → Integrità)</td><td>ultimi 7 giorni</td></tr>
 </table>
@@ -239,6 +240,29 @@
 <p>Vede Home, clienti, articoli e listini, zone, tute, statistiche e fatture, preventivi e direzione. Non vede Profili e Cloud; non ripristina documenti annullati.</p>
 
 <h2>Parte 10 – Aggiornamenti</h2>
+<div class="box warn"><b>Aggiornamento v9.06 – 15 minuti (comprende anche la 9.05.4 e la 9.05.5):</b>
+<ol>
+<li>Carica su GitHub, nel repository del sito, <code>index.html</code>, <code>sw.js</code> e <code>Guida_IPL_Gestionale.html</code>. La cartella <code>vendor</code> non cambia.</li>
+<li>Supabase → <b>SQL Editor</b> → incolla ed esegui di nuovo <code>2_CONFIGURAZIONE/1_database_setup.sql</code>. Non cancella dati. Controllo: <code>select public.ipl_schema_version();</code> deve rispondere <b>9.06</b>.</li>
+<li>Supabase → <b>Edge Functions</b> → <code>admin-users</code> → incolla il contenuto di <code>2_CONFIGURAZIONE/2_funzione_admin-users.ts</code> al posto del vecchio e premi <b>Deploy</b> (serve per creare gli account di sola visualizzazione).</li>
+<li>GitHub → repository <b>ipl-backup</b> → apri <code>.github/workflows/backup.yml</code> → matita ✏️ → sostituisci tutto il contenuto con <code>2_CONFIGURAZIONE/3_backup_notturno_backup.yml</code> → <b>Commit changes</b>.</li>
+<li>Su <b>tutti</b> i dispositivi: "È disponibile una nuova versione" → <b>Aggiorna ora</b>, lo stesso giorno (un dispositivo rimasto alla versione vecchia non vedrebbe nello storico i movimenti tute nuovi).</li>
+<li>Supabase → Authentication → Sign In / Providers: controlla che <b>Allow new users to sign up</b> sia spento.</li>
+</ol>
+<b>Cosa cambia</b><ul>
+<li><b>👁️ Account di sola visualizzazione</b> (Profili → nuovo utente → ruolo "Sola visualizzazione"): vede solo le schermate che spunti e non può cambiare niente. Il server rifiuta ogni modifica; se si prova a cambiare qualcosa il programma rimette i dati com'erano. Serve per un monitor in produzione o per chi controlla e coordina. Per non fargli vedere i prezzi lascia spento "💶 Prezzi".</li>
+<li><b>📺 Monitor</b> (pulsante in alto): tutto schermo, orologio grande, la sezione scelta si aggiorna da sola. Nella Centrale Lavaggi mostra prima "Cosa fare" e poi il piano delle macchine. Può alternare le sezioni e tiene lo schermo acceso. Con "Apri sempre come monitor" il dispositivo parte già così dopo l'accesso. Se la rete si ferma, la barra diventa rossa con l'ora dell'ultimo aggiornamento.</li>
+<li><b>Movimenti tute raggruppati</b>: le letture si salvano a gruppi (azienda, 10 minuti, dispositivo), come quelle RSA, e occupano molto meno spazio sul server. Le schede dei capi (azienda, armadietto, persona, numero di lavaggi) non cambiano. I movimenti già salvati restano leggibili come prima.</li>
+<li><b>Backup notturno</b>: il database si scarica una volta sola invece di due (metà del traffico). I dati leggibili si ricavano dalla copia (<code>ipl_dati_….sql.gz</code>).</li>
+<li><b>Prova di carico</b> con 2 sedi e 600 capi al giorno di tute e di RSA:
+<ul>
+<li>le letture RSA sono più veloci;</li>
+<li>lo Storico movimenti tute aperto non blocca più il programma;</li>
+<li>il programma si riapre più in fretta;</li>
+<li>l'avviso "il carico non termina entro mezzanotte" della Centrale non si apre più mentre si legge con la pistola.</li>
+</ul></li>
+<li><b>Sicurezza</b>: nel codice pubblicato su GitHub non ci sono più l'indirizzo del server e la chiave pubblica di Supabase. Un <b>dispositivo nuovo</b> si collega con il <b>link di collegamento</b>: da amministratore, Cloud &amp; Backup → <b>📱 Altri dispositivi</b> (QR da inquadrare o link da inviare). Se l'app chiede la configurazione, incolla il link al passo 1. I dispositivi già in uso non devono fare niente. Chi ha il link arriva solo alla pagina di accesso, ma non pubblicarlo comunque.</li>
+</ul></div>
 <div class="box warn"><b>Aggiornamento v9.05 (fatturazione dei fissi, Centrale Lavaggi, sezione Lavaggio) – 5 minuti:</b>
 <ol>
 <li>Carica su GitHub, nel repository del sito, <code>index.html</code>, <code>sw.js</code> e <code>Guida_IPL_Gestionale.html</code> (sostituiscono quelli di prima). La cartella <code>vendor</code> non cambia.</li>
@@ -296,6 +320,6 @@ Da questa versione ogni ruolo può cambiare sul server solo i dati delle sezioni
 <li>Quando ricevi una nuova versione: GitHub → repository <code>ipl-gestionale</code> → <b>Add file → Upload files</b>, carica i nuovi file (sostituiscono i vecchi) e premi <b>Commit changes</b>.</li>
 <li>Sui dispositivi compare “È disponibile una nuova versione”: premi <b>Aggiorna ora</b>. I dati non si toccano.</li>
 </ol>
-<p class="sub">IPL Gestionale v9.05</p>
+<p class="sub">IPL Gestionale v9.06</p>
 </body>
 </html>
