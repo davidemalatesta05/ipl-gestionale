@@ -1,5 +1,5 @@
 /* IPL Gestionale v8 — service worker: app installabile e funzionamento senza internet */
-const CACHE = 'ipl-v9.06.3';   /* v9.06.1-9.06.3: cruscotto produzione del monitor */   /* v9.06: sola visualizzazione, monitor, movimenti tute raggruppati, backup con una copia; comprende 9.05.4 (niente chiavi nel codice) e 9.05.5 (prova di carico) */
+const CACHE = 'ipl-v9.07';   /* v9.07: eliminazioni che non tornano in vita, novità più in fretta, ❓ manuale */   /* v9.06.1-9.06.3: cruscotto produzione del monitor */   /* v9.06: sola visualizzazione, monitor, movimenti tute raggruppati, backup con una copia; comprende 9.05.4 (niente chiavi nel codice) e 9.05.5 (prova di carico) */
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'favicon-64.png', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png', 'Guida_IPL_Gestionale.html'];
 /* v9.02: librerie nella cartella vendor/ del sito. Sono NECESSARIE (la protezione CSP non permette CDN esterni): se mancano, il programma lo segnala in Cloud & Backup */
 const VENDOR = ['vendor/leaflet.js', 'vendor/leaflet.css', 'vendor/xlsx.full.min.js', 'vendor/images/layers.png', 'vendor/images/layers-2x.png', 'vendor/images/marker-icon.png', 'vendor/images/marker-icon-2x.png', 'vendor/images/marker-shadow.png'];
